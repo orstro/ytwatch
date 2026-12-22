@@ -126,7 +126,13 @@ class PlayTests(unittest.TestCase):
              mock.patch("sys.stdout"):
             rc = player.play(stream)
         self.assertEqual(rc, 7)
-        self.assertIn(stream.video_url, call.call_args.args[0])
+        call.assert_called_once_with(["/usr/bin/mpv", "--force-window=yes", stream.video_url])
+
+    def test_ffplay_direct_stream_has_only_one_input(self):
+        stream = player.Stream("T", "https://media/f.mkv")
+        with mock.patch.object(player.subprocess, "call", return_value=0) as call, mock.patch("sys.stdout"):
+            player.play(stream, player="/usr/bin/ffplay")
+        call.assert_called_once_with(["/usr/bin/ffplay", "-autoexit", stream.video_url])
 
     def test_split_stream_without_ffmpeg_raises(self):
         stream = player.Stream("T", "https://media/v", "https://media/a")
@@ -148,6 +154,10 @@ class PlayTests(unittest.TestCase):
         self.assertEqual(rc, 3)
         ff_cmd = popen.call_args_list[1].args[0]
         self.assertEqual(ff_cmd[0], "/usr/bin/ffmpeg")
+        self.assertIn("-nostdin", ff_cmd)
+        self.assertEqual(popen.call_args_list[1].kwargs["stdin"], player.subprocess.DEVNULL)
+        self.assertEqual(popen.call_args_list[0].args[0], ["/usr/bin/mpv", "--force-window=yes", "-"])
+        self.assertEqual(popen.call_args_list[0].kwargs["stdin"], player.subprocess.PIPE)
         self.assertIn(stream.video_url, ff_cmd)
         self.assertIn(stream.audio_url, ff_cmd)
 
