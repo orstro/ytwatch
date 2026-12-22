@@ -91,16 +91,16 @@ def play(stream: Stream, audio_only: bool = False, player: str | None = None) ->
         )
 
     if audio_only:
-        ff_cmd = [ffmpeg, "-hide_banner", "-loglevel", "fatal",
+        ff_cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "fatal",
                   "-i", stream.audio_url, "-c", "copy", "-f", "matroska", "-"]
     else:
-        ff_cmd = [ffmpeg, "-hide_banner", "-loglevel", "fatal",
+        ff_cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "fatal",
                   "-i", stream.video_url, "-i", stream.audio_url,
                   "-c", "copy", "-f", "matroska", "-"]
 
     print(f"▶ {stream.title}")
-    player_proc = subprocess.Popen(player_cmd, stdin=subprocess.PIPE)
-    ff_proc = subprocess.Popen(ff_cmd, stdout=player_proc.stdin)
+    player_proc = subprocess.Popen([*player_cmd, "-"], stdin=subprocess.PIPE)
+    ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.DEVNULL, stdout=player_proc.stdin)
     if player_proc.stdin is not None:
         player_proc.stdin.close()
     rc = player_proc.wait()
@@ -118,11 +118,9 @@ def _player_cmd(audio_only: bool, player: str | None = None) -> list[str]:
         cmd = [binary, "-autoexit"]
         if audio_only:
             cmd += ["-nodisp", "-loglevel", "quiet"]
-        cmd.append("-")
         return cmd
 
     cmd = [binary, "--force-window=yes"]
     if audio_only:
         cmd.append("--no-video")
-    cmd.append("-")
     return cmd
