@@ -78,9 +78,11 @@ def choose(title: str, items: list[PickItem], *, allow_multi: bool = False) -> l
             elif key in ("ESC", "q", "Q", "CTRL_C"):
                 raise SelectionCancelled()
     finally:
-        live.stop()
-        if old_attrs is not None:
-            _cbreak_off(old_attrs)
+        try:
+            live.stop()
+        finally:
+            if old_attrs is not None:
+                _cbreak_off(old_attrs)
 
 
 def _render(
