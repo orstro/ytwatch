@@ -18,13 +18,13 @@ Lightweight: ~1s startup + one HTTP request, versus a full browser tab.
 ## Usage
 
 ```sh
-python3 main.py play "rick astley never gonna"     # search → pick → play
-python3 main.py play "my playlist" -q -a           # pick many, audio-only queue
-python3 main.py play https://youtube.com/watch?v=...   # direct URL
-python3 main.py download "song" -a                 # grab audio as mp3
-python3 main.py history                            # what you watched
-python3 main.py history 2                          # play #2 again
-python3 main.py config --set quality 720           # persist defaults
+.venv/bin/python main.py play "rick astley never gonna"     # search → pick → play
+.venv/bin/python main.py play "my playlist" -q -a           # pick many, audio-only queue
+.venv/bin/python main.py play https://youtube.com/watch?v=...   # direct URL
+.venv/bin/python main.py download "song" -a                 # grab audio as mp3
+.venv/bin/python main.py history                            # what you watched
+.venv/bin/python main.py history 2                          # play #2 again
+.venv/bin/python main.py config --set quality 720           # persist defaults
 ```
 
 Picker keys: `↑/↓` or `j/k` move · `space` toggle (queue) · `Enter` play ·
@@ -58,21 +58,36 @@ ytwatch/
 ### Install
 
 ```sh
-./setup.sh                       # installs deps, checks player, adds `yt` alias
-python3 -m pip install -r requirements.txt   # or manually
+bash setup.sh                    # creates .venv, installs deps, adds yt alias
+source ~/.bashrc
+yt "some song"
+```
+
+If Ubuntu/Debian cannot create the virtual environment, install the prerequisite:
+
+```sh
+sudo apt install python3-venv mpv ffmpeg
+bash setup.sh
+```
+
+To install manually instead:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 ### Run the tests
 
 ```sh
-python3 -m unittest discover -s tests
+.venv/bin/python -m unittest discover -s tests
 ```
 
 ### Troubleshooting
 
-- **PEP 668** on Debian/Ubuntu: pip may refuse system installs. Use the
-  `--user --break-system-packages` route shown in setup.sh, or a venv.
+- **Python installation errors** on Debian/Ubuntu: setup now installs dependencies
+  inside `.venv`, not system Python. Install `python3-venv` if needed.
 - **Outdated yt-dlp**: youtube breaks old versions (symptom: "Requested
   format is not available"). Refresh with
-  `python3 -m pip install -U --user --break-system-packages yt-dlp`.
+  `.venv/bin/python -m pip install -U yt-dlp`.
 - **No player**: `sudo apt install mpv ffmpeg` (ffplay ships with ffmpeg).
